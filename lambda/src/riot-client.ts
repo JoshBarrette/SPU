@@ -55,7 +55,15 @@ export interface RiotMatch {
     /** If is `420` then it is ranked solo/duo */
     queueId: number;
     participants: [
-      { puuid: string; lane: string; championName: string; win: boolean },
+      {
+        puuid: string;
+        lane: string;
+        championName: string;
+        win: boolean;
+        kills: number;
+        deaths: number;
+        assists: number;
+      },
     ];
   };
 }

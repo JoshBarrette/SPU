@@ -1,0 +1,2 @@
+- win/loss streak with colored square emojis
+- Daily win/loss ratio

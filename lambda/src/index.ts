@@ -29,7 +29,9 @@ export const handler: Handler = async () => {
     const spuRank = (await riot.getPlayerEloByPlayerId(spuId)).find(
       (rankItem) => rankItem.queueType === "RANKED_SOLO_5x5",
     );
-    const baseMessage = `Spu just ${spuMatchInfo.win ? "won" : "lost"} a ranked match as ${spuMatchInfo.championName}.`;
+    const baseMessage =
+      `Spu just ${spuMatchInfo.win ? "won" : "lost"} a ranked match as ${spuMatchInfo.championName}, ` +
+      `K/D/A: ${spuMatchInfo.kills}/${spuMatchInfo.deaths}/${spuMatchInfo.assists}.`;
     const messageToSend =
       baseMessage +
       (spuRank
