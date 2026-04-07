@@ -1,2 +1,12 @@
 - win/loss streak with colored square emojis
-- Daily win/loss ratio
+  - DynamoDB table
+    - Partition key: win | loss
+    - Sort key: none
+  - On match end, increment and get current count, also set opposite counter to 0
+- Daily win/loss ratio with K/D
+  - DynamoDB table
+    - Partition key: yyyy/MM/dd date
+    - Sort key: timestamp in UCT time
+  - Set date in match tracker using eastern timezone
+  - At 11PM central get all records for current date using central to generate partition key
+  - Sum records' win/loss and K/D and send to discord

@@ -9,6 +9,11 @@ import { config } from "dotenv";
 import path = require("path");
 config();
 
+enum HandlerName {
+  STATUS_CHECK = "STATUS_CHECK",
+  DAILY_SUMMARY = "DAILY_SUMMARY",
+}
+
 export class SpuStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
@@ -33,9 +38,9 @@ export class SpuStack extends Stack {
       secretStringValue: SecretValue.unsafePlainText(process.env.RIOT_API_KEY!),
     });
 
-    const spuFunction = new NodejsFunction(
+    const spuStatusCheckFunction = new NodejsFunction(
       this,
-      `SpuLambda${environmentPascal}`,
+      `SpuLambdaStatusCheck${environmentPascal}`,
       {
         entry: path.join(__dirname, "../lambda/src/index.ts"),
         handler: "handler",
@@ -47,33 +52,38 @@ export class SpuStack extends Stack {
         },
         timeout: Duration.seconds(10),
         environment: {
+          HANDLER_NAME: HandlerName.STATUS_CHECK,
           DISCORD_TOKEN_SECRET_NAME: discordSecret.secretName,
           RIOT_API_KEY_SECRET_NAME: riotSecret.secretName,
           STACK_ENV: environment,
         },
       },
     );
-    discordSecret.grantRead(spuFunction);
-    riotSecret.grantRead(spuFunction);
+    discordSecret.grantRead(spuStatusCheckFunction);
+    riotSecret.grantRead(spuStatusCheckFunction);
 
-    const spuSchedulerRole = new Role(
+    const spuStatusCheckSchedulerRole = new Role(
       this,
-      `SchedulerInvokeSpuFunctionRole${environmentPascal}`,
+      `SchedulerInvokeSpuStatusCheckFunctionRole${environmentPascal}`,
       {
         assumedBy: new ServicePrincipal("scheduler.amazonaws.com"),
       },
     );
-    spuFunction.grantInvoke(spuSchedulerRole);
+    spuStatusCheckFunction.grantInvoke(spuStatusCheckSchedulerRole);
 
-    new CfnSchedule(this, `SpuFunctionSchedule${environmentPascal}`, {
-      flexibleTimeWindow: {
-        mode: "OFF",
+    new CfnSchedule(
+      this,
+      `SpuStatusCheckFunctionSchedule${environmentPascal}`,
+      {
+        flexibleTimeWindow: {
+          mode: "OFF",
+        },
+        scheduleExpression: "cron(0/5 * * * ? *)",
+        target: {
+          arn: spuStatusCheckFunction.functionArn,
+          roleArn: spuStatusCheckSchedulerRole.roleArn,
+        },
       },
-      scheduleExpression: "cron(0/5 * * * ? *)",
-      target: {
-        arn: spuFunction.functionArn,
-        roleArn: spuSchedulerRole.roleArn,
-      },
-    });
+    );
   }
 }
