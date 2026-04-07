@@ -1,4 +1,11 @@
-import { Duration, SecretValue, Stack, StackProps } from "aws-cdk-lib";
+import {
+  Duration,
+  RemovalPolicy,
+  SecretValue,
+  Stack,
+  StackProps,
+} from "aws-cdk-lib";
+import { AttributeType, Table } from "aws-cdk-lib/aws-dynamodb";
 import { Role, ServicePrincipal } from "aws-cdk-lib/aws-iam";
 import { Runtime } from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
@@ -38,6 +45,44 @@ export class SpuStack extends Stack {
       secretStringValue: SecretValue.unsafePlainText(process.env.RIOT_API_KEY!),
     });
 
+    const matchHistoryTable = new Table(
+      this,
+      `SpuMatchHistoryTable${environmentPascal}`,
+      {
+        tableName: `SpuMatchHistoryTable${environmentPascal}`,
+        partitionKey: {
+          name: "match_date",
+          type: AttributeType.STRING,
+        },
+        sortKey: {
+          name: "created",
+          type: AttributeType.STRING,
+        },
+        maxReadRequestUnits: 5,
+        maxWriteRequestUnits: 5,
+        removalPolicy: RemovalPolicy.DESTROY,
+      },
+    );
+
+    const matchStreakTable = new Table(
+      this,
+      `SpuMatchStreakTable${environmentPascal}`,
+      {
+        tableName: `SpuMatchStreakTable${environmentPascal}`,
+        partitionKey: {
+          name: "player_id",
+          type: AttributeType.STRING,
+        },
+        sortKey: {
+          name: "counter_name",
+          type: AttributeType.STRING,
+        },
+        maxReadRequestUnits: 5,
+        maxWriteRequestUnits: 5,
+        removalPolicy: RemovalPolicy.DESTROY,
+      },
+    );
+
     const spuStatusCheckFunction = new NodejsFunction(
       this,
       `SpuLambdaStatusCheck${environmentPascal}`,
@@ -55,12 +100,16 @@ export class SpuStack extends Stack {
           HANDLER_NAME: HandlerName.STATUS_CHECK,
           DISCORD_TOKEN_SECRET_NAME: discordSecret.secretName,
           RIOT_API_KEY_SECRET_NAME: riotSecret.secretName,
+          MATCH_HISTORY_TABLE_NAME: matchHistoryTable.tableName,
+          MATCH_STREAK_TABLE_NAME: matchStreakTable.tableName,
           STACK_ENV: environment,
         },
       },
     );
     discordSecret.grantRead(spuStatusCheckFunction);
     riotSecret.grantRead(spuStatusCheckFunction);
+    matchHistoryTable.grantReadWriteData(spuStatusCheckFunction);
+    matchStreakTable.grantReadWriteData(spuStatusCheckFunction);
 
     const spuStatusCheckSchedulerRole = new Role(
       this,

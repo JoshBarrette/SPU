@@ -39,6 +39,16 @@ interface RiotPlayerElo {
   miniSeries: unknown;
 }
 
+export interface RiotMatchParticipant {
+  puuid: string;
+  lane: string;
+  championName: string;
+  win: boolean;
+  kills: number;
+  deaths: number;
+  assists: number;
+}
+
 export interface RiotMatch {
   info: {
     endOfGameResult: string;
@@ -54,17 +64,7 @@ export interface RiotMatch {
     mapId: number;
     /** If is `420` then it is ranked solo/duo */
     queueId: number;
-    participants: [
-      {
-        puuid: string;
-        lane: string;
-        championName: string;
-        win: boolean;
-        kills: number;
-        deaths: number;
-        assists: number;
-      },
-    ];
+    participants: RiotMatchParticipant[];
   };
 }
 

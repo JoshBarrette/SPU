@@ -11,13 +11,15 @@ export const SpuConfig = {
   ],
   discordTokenSecretName: process.env.DISCORD_TOKEN_SECRET_NAME!,
   riotApiKeySecretName: process.env.RIOT_API_KEY_SECRET_NAME!,
-  finishedMatchesTableNAme: process.env.FINISHED_MATCHES_TABLE_NAME!,
-  currentMatchesTableNAme: process.env.CURRENT_MATCHES_TABLE_NAME!,
   discordToken: "replaced",
   riotApiKey: "replaced",
   notificationDiscordChannel: isProduction
     ? "1378176849732960307" // GC general
     : "621134150140821516", // aaa general
+  dynamo: {
+    matchHistoryTableName: process.env.MATCH_HISTORY_TABLE_NAME!,
+    matchStreakTableName: process.env.MATCH_STREAK_TABLE_NAME!,
+  },
 };
 
 export async function initConfig() {

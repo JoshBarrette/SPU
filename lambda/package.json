@@ -19,7 +19,9 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1026.0",
     "@aws-sdk/client-secrets-manager": "^3.995.0",
+    "@aws-sdk/lib-dynamodb": "^3.1026.0",
     "axios": "^1.13.5",
     "axios-retry": "^4.5.0",
     "discord.js": "^14.25.1",

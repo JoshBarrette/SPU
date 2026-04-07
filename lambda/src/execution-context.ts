@@ -1,21 +1,24 @@
 import { initConfig } from "./const";
 import { DiscordClient } from "./discord-client";
+import { SpuDynamo } from "./dynamo-client";
 import { RiotClient } from "./riot-client";
 
 export class ExecutionContext {
   private static instance: ExecutionContext | undefined;
-  discord: DiscordClient;
-  riot: RiotClient;
 
-  private constructor() {
-    this.discord = new DiscordClient();
-
-    this.riot = new RiotClient();
-  }
+  private constructor(
+    public readonly discord: DiscordClient,
+    public readonly riot: RiotClient,
+    public readonly dynamo: SpuDynamo,
+  ) {}
 
   static async initialize() {
     await initConfig();
-    this.instance = new ExecutionContext();
+    this.instance = new ExecutionContext(
+      new DiscordClient(),
+      new RiotClient(),
+      new SpuDynamo(),
+    );
     await this.instance.discord.start();
   }
 
