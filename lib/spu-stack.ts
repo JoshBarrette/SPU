@@ -55,7 +55,7 @@ export class SpuStack extends Stack {
           type: AttributeType.STRING,
         },
         sortKey: {
-          name: "created",
+          name: "slug",
           type: AttributeType.STRING,
         },
         maxReadRequestUnits: 5,

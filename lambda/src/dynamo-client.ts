@@ -50,6 +50,7 @@ export class SpuDynamo {
         TableName: SpuConfig.dynamo.matchHistoryTableName,
         Item: {
           match_date: currentDate,
+          slug: `${player.puuid}#${nowIsoString}`,
           created: nowIsoString,
           player_id: player.puuid,
           kills: player.kills,
@@ -70,7 +71,7 @@ export class SpuDynamo {
     }
   }
 
-  async getFinishedMatchesByDate(date: DateTime) {
+  async getFinishedMatchesByDate(playerId: string, date: DateTime) {
     const queryDate = date.setZone("UTC-6").toFormat("yyyy/MM/dd");
 
     try {
@@ -78,9 +79,11 @@ export class SpuDynamo {
         (
           await this.dynamo.query({
             TableName: SpuConfig.dynamo.matchHistoryTableName,
-            KeyConditionExpression: "match_date = :matchDate",
+            KeyConditionExpression:
+              "match_date = :matchDate AND begins_with(slug, :playerId)",
             ExpressionAttributeValues: {
               ":matchDate": queryDate,
+              ":playerId": playerId,
             },
           })
         ).Items ?? [];
