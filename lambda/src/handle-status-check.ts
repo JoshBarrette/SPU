@@ -3,6 +3,34 @@ import { ExecutionContext } from "./execution-context";
 import { SpuConfig } from "./const";
 import { logger } from "./logger";
 import { CounterName } from "./dynamo-client";
+import { RiotMatchParticipant, RiotPlayerElo } from "./riot-client";
+
+enum StreakIcon {
+  WIN = "🟩",
+  LOSE = "🟥",
+}
+
+function buildStatusCheckMessage(
+  matchInfo: RiotMatchParticipant,
+  streak: { count: number; didWin: boolean },
+  rank?: RiotPlayerElo,
+) {
+  const baseMessage =
+    `Spu just ${matchInfo.win ? "won" : "lost"} a ranked match as ${matchInfo.championName}, ` +
+    `K/D/A: ${matchInfo.kills}/${matchInfo.deaths}/${matchInfo.assists}.`;
+
+  let rankSuffix: string;
+  if (rank) {
+    rankSuffix = ` His current rank is ${rank.tier} ${rank.rank} with ${rank.leaguePoints} LP.`;
+  } else {
+    rankSuffix = " Spu is not currently ranked.";
+  }
+
+  const streakIcon = streak.didWin ? StreakIcon.WIN : StreakIcon.LOSE;
+  const streakString = `\nCurrent streak: ${Array.from({ length: streak.count }, () => streakIcon).join("")}`;
+
+  return baseMessage + rankSuffix + streakString;
+}
 
 export async function handleStatusCheck() {
   const { riot, discord, dynamo } = ExecutionContext.getInstance();
@@ -42,18 +70,12 @@ export async function handleStatusCheck() {
     `Current ${spuMatchInfo.win ? CounterName.WIN : CounterName.LOSE} streak is ${currentStreak}`,
   );
 
-  const baseMessage =
-    `Spu just ${spuMatchInfo.win ? "won" : "lost"} a ranked match as ${spuMatchInfo.championName}, ` +
-    `K/D/A: ${spuMatchInfo.kills}/${spuMatchInfo.deaths}/${spuMatchInfo.assists}.`;
-  let rankSuffix: string;
-  if (spuRank) {
-    rankSuffix = ` His current rank is ${spuRank.tier} ${spuRank.rank} with ${spuRank.leaguePoints} LP.`;
-  } else {
-    rankSuffix = " Spu is not currently ranked.";
-  }
-
   await discord.sendMessageToChannel(
     SpuConfig.notificationDiscordChannel,
-    baseMessage + rankSuffix,
+    buildStatusCheckMessage(
+      spuMatchInfo,
+      { count: currentStreak, didWin: spuMatchInfo.win },
+      spuRank,
+    ),
   );
 }

@@ -23,7 +23,7 @@ interface RiotCurrentGame {
   participants: unknown[];
 }
 
-interface RiotPlayerElo {
+export interface RiotPlayerElo {
   leagueId: string;
   puuid: string;
   queueType: string;
