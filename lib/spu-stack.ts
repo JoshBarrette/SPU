@@ -5,7 +5,7 @@ import {
   Stack,
   StackProps,
 } from "aws-cdk-lib";
-import { AttributeType, Table } from "aws-cdk-lib/aws-dynamodb";
+import { AttributeType, BillingMode, Table } from "aws-cdk-lib/aws-dynamodb";
 import { Role, ServicePrincipal } from "aws-cdk-lib/aws-iam";
 import { Runtime } from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
@@ -58,9 +58,8 @@ export class SpuStack extends Stack {
           name: "slug",
           type: AttributeType.STRING,
         },
-        maxReadRequestUnits: 5,
-        maxWriteRequestUnits: 5,
         removalPolicy: RemovalPolicy.DESTROY,
+        billingMode: BillingMode.PAY_PER_REQUEST,
       },
     );
 
@@ -77,9 +76,8 @@ export class SpuStack extends Stack {
           name: "counter_name",
           type: AttributeType.STRING,
         },
-        maxReadRequestUnits: 5,
-        maxWriteRequestUnits: 5,
         removalPolicy: RemovalPolicy.DESTROY,
+        billingMode: BillingMode.PAY_PER_REQUEST,
       },
     );
 
