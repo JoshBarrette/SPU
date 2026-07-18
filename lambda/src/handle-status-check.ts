@@ -34,7 +34,7 @@ function buildStatusCheckMessage(
 
 export async function handleStatusCheck() {
   const { riot, discord, dynamo } = ExecutionContext.getInstance();
-  const now = DateTime.now().toMillis();
+  const nowMillis = DateTime.now().toMillis();
   const fiveMinuteMillis = 5 * 60 * 1000;
 
   const spuId = SpuConfig.riotIdsToCheck[0];
@@ -44,7 +44,7 @@ export async function handleStatusCheck() {
   const matchWasRemake = lastMatch.info.participants.every(
     (participant) => !participant.win,
   );
-  if (lastMatch.info.gameEndTimestamp < now - fiveMinuteMillis) {
+  if (lastMatch.info.gameEndTimestamp < nowMillis - fiveMinuteMillis) {
     logger.info("No recent matches, exiting...");
     return;
   } else if (lastMatch.info.queueId !== 420) {

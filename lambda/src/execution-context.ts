@@ -1,6 +1,7 @@
 import { initConfig } from "./const";
 import { DiscordClient } from "./discord-client";
 import { SpuDynamo } from "./dynamo-client";
+import { RglClient } from "./rgl-client";
 import { RiotClient } from "./riot-client";
 
 export class ExecutionContext {
@@ -10,6 +11,7 @@ export class ExecutionContext {
     public readonly discord: DiscordClient,
     public readonly riot: RiotClient,
     public readonly dynamo: SpuDynamo,
+    public readonly rgl: RglClient,
   ) {}
 
   static async initialize() {
@@ -18,6 +20,7 @@ export class ExecutionContext {
       new DiscordClient(),
       new RiotClient(),
       new SpuDynamo(),
+      new RglClient(),
     );
     await this.instance.discord.start();
   }
