@@ -9,6 +9,10 @@ export const SpuConfig = {
   riotIdsToCheck: [
     "DaqH7Hc3MxZg9Rqm_t_OLLtIXo_loCsodCGI7Mn9XSPhm43-ubI2VZaJMreQulVYY7UMb3vl6eMEtg", // pajaro#6408
   ],
+  faceItTeam: {
+    leagueId: "9588d514-014c-431d-aba4-5d0763d16aa6",
+    teamId: "b325c6a8-d023-44b7-b63a-0e23b9b17711",
+  },
   discordTokenSecretName: process.env.DISCORD_TOKEN_SECRET_NAME!,
   riotApiKeySecretName: process.env.RIOT_API_KEY_SECRET_NAME!,
   discordToken: "replaced",

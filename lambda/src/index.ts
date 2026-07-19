@@ -2,10 +2,12 @@ import { Handler } from "aws-lambda";
 import { logger } from "./logger";
 import { ExecutionContext } from "./execution-context";
 import { handleStatusCheck } from "./handle-status-check";
+import { handleFaceItLeagueStatus } from "./handle-faceit-league-status";
 
 enum HandlerName {
   STATUS_CHECK = "STATUS_CHECK",
   DAILY_SUMMARY = "DAILY_SUMMARY",
+  FACEIT_LEAGUE_STATUS = "FACEIT_LEAGUE_STATUS",
 }
 
 export const handler: Handler = async () => {
@@ -17,6 +19,10 @@ export const handler: Handler = async () => {
     switch (handlerName as HandlerName) {
       case HandlerName.STATUS_CHECK: {
         await handleStatusCheck();
+        break;
+      }
+      case HandlerName.FACEIT_LEAGUE_STATUS: {
+        await handleFaceItLeagueStatus();
         break;
       }
       case HandlerName.DAILY_SUMMARY:

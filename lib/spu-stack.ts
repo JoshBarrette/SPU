@@ -19,6 +19,7 @@ config();
 enum HandlerName {
   STATUS_CHECK = "STATUS_CHECK",
   DAILY_SUMMARY = "DAILY_SUMMARY",
+  FACEIT_LEAGUE_STATUS = "FACEIT_LEAGUE_STATUS",
 }
 
 export class SpuStack extends Stack {
@@ -81,56 +82,64 @@ export class SpuStack extends Stack {
       },
     );
 
-    const spuStatusCheckFunction = new NodejsFunction(
-      this,
-      `SpuLambdaStatusCheck${environmentPascal}`,
+    for (const { handlerName, handlerPascal } of [
+      { handlerName: HandlerName.STATUS_CHECK, handlerPascal: "StatusCheck" },
       {
-        entry: path.join(__dirname, "../lambda/src/index.ts"),
-        handler: "handler",
-        runtime: Runtime.NODEJS_22_X,
-        bundling: {
-          minify: true,
-          sourceMap: true,
-          target: "es2022",
-        },
-        timeout: Duration.seconds(10),
-        environment: {
-          HANDLER_NAME: HandlerName.STATUS_CHECK,
-          DISCORD_TOKEN_SECRET_NAME: discordSecret.secretName,
-          RIOT_API_KEY_SECRET_NAME: riotSecret.secretName,
-          MATCH_HISTORY_TABLE_NAME: matchHistoryTable.tableName,
-          MATCH_STREAK_TABLE_NAME: matchStreakTable.tableName,
-          STACK_ENV: environment,
-        },
+        handlerName: HandlerName.FACEIT_LEAGUE_STATUS,
+        handlerPascal: "FaceItLeagueStatus",
       },
-    );
-    discordSecret.grantRead(spuStatusCheckFunction);
-    riotSecret.grantRead(spuStatusCheckFunction);
-    matchHistoryTable.grantReadWriteData(spuStatusCheckFunction);
-    matchStreakTable.grantReadWriteData(spuStatusCheckFunction);
+    ]) {
+      const spuFunction = new NodejsFunction(
+        this,
+        `SpuLambda${handlerPascal}${environmentPascal}`,
+        {
+          entry: path.join(__dirname, "../lambda/src/index.ts"),
+          handler: "handler",
+          runtime: Runtime.NODEJS_22_X,
+          bundling: {
+            minify: true,
+            sourceMap: true,
+            target: "es2022",
+          },
+          timeout: Duration.seconds(10),
+          environment: {
+            HANDLER_NAME: handlerName,
+            DISCORD_TOKEN_SECRET_NAME: discordSecret.secretName,
+            RIOT_API_KEY_SECRET_NAME: riotSecret.secretName,
+            MATCH_HISTORY_TABLE_NAME: matchHistoryTable.tableName,
+            MATCH_STREAK_TABLE_NAME: matchStreakTable.tableName,
+            STACK_ENV: environment,
+          },
+        },
+      );
+      discordSecret.grantRead(spuFunction);
+      riotSecret.grantRead(spuFunction);
+      matchHistoryTable.grantReadWriteData(spuFunction);
+      matchStreakTable.grantReadWriteData(spuFunction);
 
-    const spuStatusCheckSchedulerRole = new Role(
-      this,
-      `SchedulerInvokeSpuStatusCheckFunctionRole${environmentPascal}`,
-      {
-        assumedBy: new ServicePrincipal("scheduler.amazonaws.com"),
-      },
-    );
-    spuStatusCheckFunction.grantInvoke(spuStatusCheckSchedulerRole);
+      const spuSchedulerRole = new Role(
+        this,
+        `SchedulerInvokeSpu${handlerPascal}FunctionRole${environmentPascal}`,
+        {
+          assumedBy: new ServicePrincipal("scheduler.amazonaws.com"),
+        },
+      );
+      spuFunction.grantInvoke(spuSchedulerRole);
 
-    new CfnSchedule(
-      this,
-      `SpuStatusCheckFunctionSchedule${environmentPascal}`,
-      {
-        flexibleTimeWindow: {
-          mode: "OFF",
+      new CfnSchedule(
+        this,
+        `Spu${handlerPascal}FunctionSchedule${environmentPascal}`,
+        {
+          flexibleTimeWindow: {
+            mode: "OFF",
+          },
+          scheduleExpression: "cron(0/5 * * * ? *)",
+          target: {
+            arn: spuFunction.functionArn,
+            roleArn: spuSchedulerRole.roleArn,
+          },
         },
-        scheduleExpression: "cron(0/5 * * * ? *)",
-        target: {
-          arn: spuStatusCheckFunction.functionArn,
-          roleArn: spuStatusCheckSchedulerRole.roleArn,
-        },
-      },
-    );
+      );
+    }
   }
 }
